@@ -4,7 +4,7 @@ const os = require('os');
 // does not override `version` (+ `digest`). Kept in code rather than as
 // an action.yaml input default so the override rule can distinguish
 // "not set" from "set to the default" — see setup() in ../index.js.
-const DEFAULT_VERSION = '26.10.17';
+const DEFAULT_VERSION = '26.12.1';
 
 // sha256 of each published install zip for DEFAULT_VERSION, keyed by the
 // zip filename. Source: the sha256sums.txt published alongside the
@@ -13,20 +13,20 @@ const DEFAULT_VERSION = '26.10.17';
 // they must also pass the matching `digest` (both or neither — enforced
 // in setup()), so this map only needs to cover the pinned default.
 const DIGESTS = {
-  'rearm-26.10.17-darwin-amd64.zip':  'eb939725fdd98ee794ff4984aecdc9767ea38be5f0aabe1d4e37e0a706bd3deb',
-  'rearm-26.10.17-darwin-arm64.zip':  'b5940a73d14b31fcda4755e5e5ccdc045d6821d2af5d4ba3707865212e061036',
-  'rearm-26.10.17-freebsd-386.zip':   'b29e025bae84fa5612229a0682734cdf6e18a1eb4b57012fdd356cc0356004ba',
-  'rearm-26.10.17-freebsd-amd64.zip': '3542c43306b94931443e491655e3e99c4d29af6a996c1f7524ed28392d708baa',
-  'rearm-26.10.17-freebsd-arm.zip':   '9803ad76485144be1b1aee88ae7ff64bbef9987fdf0c7e7618ff96ed209f6f0b',
-  'rearm-26.10.17-linux-386.zip':     '76f690a909bfa6f026c78f24b42d12c0506219305acb048d03e23164599b8421',
-  'rearm-26.10.17-linux-amd64.zip':   'c7990f604381dd994c6aae57022aa21d1cbcc5b25f0b09b5d51348f3af790315',
-  'rearm-26.10.17-linux-arm.zip':     '0c93d4f53b10c2e731b0c2974eef1cfcbd39febb5058fcebe7b8f6e31d292562',
-  'rearm-26.10.17-linux-arm64.zip':   '3d6352f166df9787230da567d8129973bb44d586a46d201013693f44b7589287',
-  'rearm-26.10.17-openbsd-386.zip':   '966f0bbae303c6ed1e3e7caabef82ac7611e147bc22934db1c1f01db0aa2b50b',
-  'rearm-26.10.17-openbsd-amd64.zip': '76fff57d97e0355e628694eaa3f788e928770205cb1ba224af00f458747f2db4',
-  'rearm-26.10.17-solaris-amd64.zip': '46b82545afea8551a3079079b5e9dea9cb9b58e862df9660517616dd750af6b6',
-  'rearm-26.10.17-windows-386.zip':   '61b2861e85aa9ee9ce1bc19c7d4eded1f3e7f45ded6c264ed7f0f5f4155abbb1',
-  'rearm-26.10.17-windows-amd64.zip': '2cb722abd233ef70d9a17fe769990a95001612bc170a5dfb0c5db9a43825cf69',
+  'rearm-26.12.1-darwin-amd64.zip':  '859fac71bbececc359c15144e721187f84c36de0519ebb43d16e1e7abf2a95e3',
+  'rearm-26.12.1-darwin-arm64.zip':  '872992d7780d296494abd448edfbd457468cd1a2475954c0ac6a8ac80d8fc9bf',
+  'rearm-26.12.1-freebsd-386.zip':   '3fc0a77ef7f1aad5ae02142f4bd72db6ef23f06023f6f098406984ff6930c17f',
+  'rearm-26.12.1-freebsd-amd64.zip': '665e02151835acf8183721892c4073d917977145cc5d02e5fd19801212f683ed',
+  'rearm-26.12.1-freebsd-arm.zip':   'c5402758622a4a277e85dc9c9b978a153ed5161392b66934260c2fb0e3684d41',
+  'rearm-26.12.1-linux-386.zip':     '1e427262a058aaccca0024e3485cdeff321af062d8a2f51d6d3c27589c360076',
+  'rearm-26.12.1-linux-amd64.zip':   '943454b7924cafe4302d3f1257490c22cb434a1f9b881fb3ceb1956f573d9a37',
+  'rearm-26.12.1-linux-arm.zip':     'ad0caabb51f3a3916e5f013b1e33a924a9daf69b837a94839d24b13fd14c114b',
+  'rearm-26.12.1-linux-arm64.zip':   '5d07af31a6bfd4ac3eb31d64e53e472cd06dbe0e37a0e35f572e61f9971536fc',
+  'rearm-26.12.1-openbsd-386.zip':   '6416775fb4257a5f41d1a7a8e749ada995f45bd105ffc3935c010775218dad5c',
+  'rearm-26.12.1-openbsd-amd64.zip': '9b8460be9f92bc418e1f1ed2c87476079c9fe3a4264803630ba1ecaad54692f2',
+  'rearm-26.12.1-solaris-amd64.zip': 'edb5fa6a48d0e00033df21b43d8bfa5951944d9f3817a0de5787407eb4bf5058',
+  'rearm-26.12.1-windows-386.zip':   '0c0e3acb7cf6b361485c5c1fa45310a0e84dd50aed784eb8c9ffa7e51c957fed',
+  'rearm-26.12.1-windows-amd64.zip': '4ad8cde44a8553b001f2f1bc5c51848f18bf1a38c869210b83f7ca9eb6d297ea',
 };
 
 // arch in [arm, x32, x64...] (https://nodejs.org/api/os.html#os_os_arch)
