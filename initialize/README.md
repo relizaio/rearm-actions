@@ -32,6 +32,7 @@ GitHub Action to initialize ReARM release flow. This action checks for changes s
 | `create_component` | Create component if it doesn't exist | No | `false` |
 | `create_component_version_schema` | Version schema for new component | No | `semver` |
 | `create_component_branch_version_schema` | Branch version schema for new component | No | `semver` |
+| `create_component_name` | Display name for the new component. Only used with `create_component` when `component` is not set to a name. If empty, ReARM derives the name from the VCS URI. If `component` is a name, leave this empty: that name is used, and a different value is refused. Requires an organization-wide read-write API key. | No | - |
 | `perspective` | Perspective UUID to create the component in. Only used with `create_component`. See [Perspective-scoped API keys](#perspective-scoped-api-keys). ReARM Pro only. | No | - |
 | `allow_rebuild` | Allow rebuild of existing version | No | `false` |
 | `enable_invisible_char_check` | Scan files changed since the previous release for invisible/trojan-source characters with [anti-trojan-source](https://www.npmjs.com/package/anti-trojan-source). Fails the build on any finding. See [Invisible Character Check](#invisible-character-check). | No | `false` |
