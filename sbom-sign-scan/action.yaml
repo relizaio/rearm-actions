@@ -157,15 +157,15 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        CDXGEN_VERSION="v13.6.0"
+        CDXGEN_VERSION="v13.9.0"
         case "$(uname -m)" in
           x86_64)
             CDXGEN_ARCH="amd64"
-            CDXGEN_SHA256="8b2df49fdea1b21094a7ad4be0d369fe477981a4f36d75f25805970c5b2f2764"
+            CDXGEN_SHA256="5e4960e692569f487331709aa112c9ef04428be97de267188e0f5fcf5fe5d47c"
             ;;
           aarch64|arm64)
             CDXGEN_ARCH="arm64"
-            CDXGEN_SHA256="41b6f2df0bb6d8284632b06fee09e30b9cbb0693400b4bc73b9ce6635ae3fb17"
+            CDXGEN_SHA256="d4d90b2c9bbfc4bf60f3a5464c1674e9a7d2a30e10504388b57e88ccd449ceab"
             ;;
           *)
             echo "cdxgen install: unsupported runner architecture $(uname -m)" >&2
