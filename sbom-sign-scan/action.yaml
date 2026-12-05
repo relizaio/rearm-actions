@@ -193,7 +193,7 @@ runs:
         INPUTS_IMAGE_DIGEST: ${{inputs.image_digest}}
     - name: Initialize CodeQL
       if: ${{ inputs.enable_codeql == 'true' && inputs.codeql_language != 'custom'}}
-      uses: github/codeql-action/init@52cf1852265d99e9bea071b03366fc777a602909 # CodeQL Bundle v2.27.4
+      uses: github/codeql-action/init@38112626f97ac1fd7acf3df7ebca51f4677c1b38 # CodeQL Bundle v2.27.6
       with:
         languages: ${{ inputs.codeql_language }}
         source-root: ${{ inputs.repo_path }}
@@ -212,7 +212,7 @@ runs:
         INPUTS_CODEQL_LANGUAGE: ${{inputs.codeql_language}}
     - name: Run CodeQL
       if: ${{ inputs.enable_codeql == 'true' && inputs.codeql_language != 'custom'}}
-      uses: github/codeql-action/analyze@52cf1852265d99e9bea071b03366fc777a602909 # CodeQL Bundle v2.27.4
+      uses: github/codeql-action/analyze@38112626f97ac1fd7acf3df7ebca51f4677c1b38 # CodeQL Bundle v2.27.6
       with:
         upload: false
         output: ${{ inputs.repo_path }}/codeql-results
