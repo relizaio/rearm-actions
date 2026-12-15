@@ -264,7 +264,7 @@ runs:
             # All three mean "there is no prior release for this component" — let the
             # calling fallback set DO_BUILD=true so the create flow in
             # addrelease/getversion can run. Surface every other error.
-            if echo "$latest_output" | grep -qE "VCS repository .* not found|Component not found"; then
+            if echo "$latest_output" | grep -qE "VCS repository .* not found|Component not found|No active component or product named"; then
               echo "No previous release found for this component (first build):" >&2
               echo "$latest_output" >&2
               return 1
