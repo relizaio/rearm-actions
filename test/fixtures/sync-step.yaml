@@ -1,0 +1,19 @@
+    - id: sync-custom-properties
+      name: Sync repository custom properties to ReARM
+      if: ${{ inputs.sync_custom_properties != 'false' && inputs.sync_custom_properties != '' }}
+      shell: bash
+      env:
+        CP_ENABLED: ${{ inputs.sync_custom_properties }}
+        CP_INCLUDE: ${{ inputs.custom_properties_include }}
+        CP_REFS: ${{ inputs.sync_custom_properties_refs }}
+        CP_FATAL: ${{ inputs.sync_custom_properties_fatal }}
+        CP_REARM_API_KEY: ${{ inputs.rearm_api_key }}
+        CP_REARM_API_ID: ${{ inputs.rearm_api_id }}
+        CP_REARM_API_URL: ${{ inputs.rearm_api_url }}
+        CP_REARM_AUTH: ${{ inputs.rearm_auth }}
+        CP_REARM_ORG: ${{ inputs.rearm_org }}
+        CP_GITHUB_TOKEN: ${{ github.token }}
+        CP_VCS_URI: ${{ github.server_url }}/${{ github.repository }}
+        CP_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        CP_OWNER_TYPE: ${{ github.event.repository.owner.type }}
+      run: bash "$GITHUB_ACTION_PATH/sync-custom-properties.sh"

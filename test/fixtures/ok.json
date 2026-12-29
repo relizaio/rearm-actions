@@ -1,0 +1,22 @@
+{
+  "vcsUri": "https://github.com/acme/shop",
+  "component": null,
+  "observedAt": "2026-12-28T12:00:00.000Z",
+  "includeKeys": [],
+  "allowEmpty": true,
+  "properties": [
+    {
+      "key": "team",
+      "value": "core"
+    },
+    {
+      "key": "tier",
+      "value": "V-SECRET-77"
+    }
+  ],
+  "result": "OK",
+  "error": null,
+  "outcome": "CHANGED",
+  "source": "CI_KEY",
+  "repositoryUri": "github.com/acme/shop"
+}

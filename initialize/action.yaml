@@ -61,6 +61,22 @@ inputs:
     description: "Scan files changed since the previous release for invisible/trojan-source characters using anti-trojan-source. Falls back to scanning all tracked files if no previous release is known or the last commit is unreachable. Fails the build on any finding."
     required: false
     default: 'false'
+  sync_custom_properties:
+    description: "Send this repository's GitHub custom property values to ReARM (true or false). Runs after the release initialization, on the default branch and on schedule runs; see Repository custom properties in the README."
+    required: false
+    default: 'false'
+  custom_properties_include:
+    description: "Send only the custom properties whose name matches one of these globs, one per line or comma-separated. Default: every property."
+    required: false
+    default: ''
+  sync_custom_properties_refs:
+    description: "Further refs on which the sync runs too, as globs on the full ref name (for example refs/tags/v*), one per line or comma-separated. Never applies to pull request events."
+    required: false
+    default: ''
+  sync_custom_properties_fatal:
+    description: "Fail the job when the sync fails (true or false). Default false: a failure is a warning and the job goes on."
+    required: false
+    default: 'false'
 outputs:
   do_build:
     description: "Whether a build is needed"
@@ -95,6 +111,12 @@ outputs:
   sce_vcs_uri:
     description: "SCE VCS URI"
     value: ${{ steps.initialize.outputs.sce_vcs_uri }}
+  custom_properties_result:
+    description: "Result of the custom properties sync: SKIPPED, CHANGED, UNCHANGED, STALE or FAILED; empty when sync_custom_properties is false"
+    value: ${{ steps.sync-custom-properties.outputs.result }}
+  custom_properties_source:
+    description: "Source ReARM stored the properties under (CI_KEY or CI_FEDERATED) when the result is CHANGED or UNCHANGED"
+    value: ${{ steps.sync-custom-properties.outputs.source }}
 runs:
   using: "composite"
   steps:
@@ -816,6 +838,25 @@ runs:
         else
           echo "No build needed"
         fi
+    - id: sync-custom-properties
+      name: Sync repository custom properties to ReARM
+      if: ${{ inputs.sync_custom_properties != 'false' && inputs.sync_custom_properties != '' }}
+      shell: bash
+      env:
+        CP_ENABLED: ${{ inputs.sync_custom_properties }}
+        CP_INCLUDE: ${{ inputs.custom_properties_include }}
+        CP_REFS: ${{ inputs.sync_custom_properties_refs }}
+        CP_FATAL: ${{ inputs.sync_custom_properties_fatal }}
+        CP_REARM_API_KEY: ${{ inputs.rearm_api_key }}
+        CP_REARM_API_ID: ${{ inputs.rearm_api_id }}
+        CP_REARM_API_URL: ${{ inputs.rearm_api_url }}
+        CP_REARM_AUTH: ${{ inputs.rearm_auth }}
+        CP_REARM_ORG: ${{ inputs.rearm_org }}
+        CP_GITHUB_TOKEN: ${{ github.token }}
+        CP_VCS_URI: ${{ github.server_url }}/${{ github.repository }}
+        CP_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        CP_OWNER_TYPE: ${{ github.event.repository.owner.type }}
+      run: bash "$GITHUB_ACTION_PATH/sync-custom-properties.sh"
     - name: Set up Node for anti-trojan-source
       if: ${{ inputs.enable_invisible_char_check == 'true' && steps.initialize.outputs.do_build == 'true' }}
       uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
