@@ -250,6 +250,17 @@ workflow, or `issue_comment`, are default-branch runs and do run (see "What acce
 (`GET /repos/{owner}/{repo}/properties/values`, at `GITHUB_API_URL`, so GitHub Enterprise Server and ghe.com work too)
 when the step runs, never from the event payload, so a re-run sends the current values.
 
+Re-running an older run. The sync step runs only when initialize succeeds, and on a re-run initialize keeps its
+release rule: when the run's commit already has a ReARM release on the branch and is no longer the commit of the
+branch's latest release (a newer commit was released since), initialize stops with an error such as
+`Commit <sha> already has version <version> on branch <branch>; pass --rebuild to reuse it`, and no property is sent.
+This is initialize's release rule, not the sync step's. Such a re-run reaches the sync step only with
+`allow_rebuild: true`, and a re-run uses the workflow file of its own commit, so the input must already be set there.
+To send the current values, re-run the run of the newest commit instead, start a new run on the default branch
+(`workflow_dispatch`, when the workflow has it) or wait for the next `schedule` run. `allow_rebuild: true` lets every
+run of the workflow, not only re-runs, reuse a commit's existing release and build it again: set it only where
+rebuilding releases is wanted, never just to send properties.
+
 **Which source ReARM stores.** ReARM decides the source; the action never sends one and reports the one ReARM answered
 (`custom_properties_source`):
 - with an API key, every write is `CI_KEY`;
