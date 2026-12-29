@@ -180,7 +180,7 @@ Installs the ReARM CLI (`rearm`) on GitHub Actions runners.
 
 ### [Initialize](./initialize/README.md)
 
-Detects changes since the last release, creates a pending release if needed, synchronizes branches with ReARM, and (optionally) fails the build on invisible/trojan-source characters in files changed since the last release (`enable_invisible_char_check`).
+Detects changes since the last release, creates a pending release if needed, synchronizes branches with ReARM, and (optionally) fails the build on invisible/trojan-source characters in files changed since the last release (`enable_invisible_char_check`). It optionally sends the repository's GitHub custom properties to ReARM (`sync_custom_properties`).
 
 **Key outputs:**
 - `do_build` - Whether a build is needed
