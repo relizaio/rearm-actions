@@ -1,0 +1,36 @@
+# Sample Dockerfile.cbom for the sbom-sign-scan crypto run (cbom: true, cbom_type: java,
+# source_code_sbom_type: custom). The action builds it from the repository path with
+#   docker buildx build --load --build-context cbom-sample=<action>/cbom/context \
+#     --build-arg VERSION=<full version> -f Dockerfile.cbom -t <tag> .
+# The final stage must hold the raw cdxgen outputs /cbom/engine-check.json (scan of the bundled
+# sample) and /cbom/cbom.json (scan of the project), both made with cbom-scan.sh and the cdxgen that
+# install-cdxgen.sh installs. The project directory given to cbom-scan.sh must be the copy of the build
+# context root (here /app), so that the excludes of the action's own output files apply.
+FROM maven:3.9.16-eclipse-temurin-25-noble@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976
+
+ARG VERSION=""
+
+# The named context: cbom-scan.sh, install-cdxgen.sh, cbom-config.sh and the samples.
+COPY --from=cbom-sample . /cbom-tools
+
+# The node runtime inside the cdxgen binary needs libatomic.so.1, which this base image lacks.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libatomic1 \
+ && rm -rf /var/lib/apt/lists/*
+
+# The pinned cdxgen (sha256 checked by the installer and again by cbom-scan.sh at every start).
+RUN bash /cbom-tools/install-cdxgen.sh /usr/local/bin
+ENV CBOM_CDXGEN=/usr/local/bin/cdxgen
+
+# cdxgen unpacks itself into a fresh directory under CBOM_SCRATCH for every scan and removes it.
+# Create it as the user that runs the scans.
+RUN mkdir -m 700 /cbom-scratch
+ENV CBOM_SCRATCH=/cbom-scratch
+
+# The project: the build context root.
+COPY . /app
+
+RUN mkdir /cbom \
+ && cp -R /cbom-tools/sample/java /cbom-sample-java \
+ && CBOM_VERSION="${VERSION}" bash /cbom-tools/cbom-scan.sh java /cbom-sample-java /cbom/engine-check.json \
+ && CBOM_VERSION="${VERSION}" bash /cbom-tools/cbom-scan.sh java /app /cbom/cbom.json

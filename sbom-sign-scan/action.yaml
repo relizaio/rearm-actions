@@ -36,6 +36,14 @@ inputs:
     description: "java: include test-scope dependencies in the source SBOM"
     required: false
     default: 'false'
+  cbom:
+    description: "Also scan the source for cryptography and attach the result as a separate CRYPTOGRAPHY BOM entry. A failed crypto scan leaves the entry out and never fails the step."
+    required: false
+    default: 'false'
+  cbom_type:
+    description: "Language of the crypto scan: java, js or go. Required when cbom is true. With java and source_code_sbom_type custom the scan follows Dockerfile.cbom (see README)."
+    required: false
+    default: ''
   registry_username:
     description: "Username for image registry"
     required: false
@@ -472,6 +480,42 @@ runs:
           odelarts+=']'
         fi
 
+        # CBOM: crypto-only CycloneDX of the source tree (inputs cbom, cbom_type). Nothing in this
+        # block may fail the step: a failed crypto scan or a failed signing leaves the entry out.
+        if [[ "${INPUTS_CBOM}" == 'true' ]]; then
+          cbom_stop_token="$(od -An -N16 -tx1 /dev/urandom 2>/dev/null | tr -d ' \n')" || cbom_stop_token=''
+          cbom_run_status=0
+          if [[ "${cbom_stop_token}" =~ ^[0-9a-f]{32}$ ]]; then
+            env -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL -u INPUTS_SECURESBOM_API_KEY \
+              CBOM_STOP_TOKEN="${cbom_stop_token}" \
+              CBOM_TYPE="${INPUTS_CBOM_TYPE}" CBOM_SBOM_TYPE="${INPUTS_SOURCE_CODE_SBOM_TYPE}" \
+              CBOM_VERSION="${INPUTS_REARM_FULL_VERSION}" CBOM_OUT="./cbom.cdx.bom.json" \
+              bash "${CBOM_ACTION_DIR}/cbom/cbom-run.sh" || cbom_run_status=$?
+          else
+            cbom_stop_token=''
+            cbom_run_status=2
+          fi
+          if [[ ${cbom_run_status} -eq 0 ]]; then
+            set +e
+            CBOM_SIGN_RESULT=$(set -e; sign_sbom "./cbom.cdx.bom.json" "cbom-bom" >&2; printf '%s' "${SIGN_RESULT}")
+            cbom_sign_status=$?
+            set -e
+            if [[ ${cbom_sign_status} -eq 0 ]]; then
+              CBOM_ENTRY='{"bomFormat": "CYCLONEDX","type": "BOM","inventoryTypes": ["CRYPTOGRAPHY"],"filePath": "./cbom.cdx.bom.json"'"${CBOM_SIGN_RESULT}"'}'
+              if [[ -z "$scearts" ]]; then scearts="[${CBOM_ENTRY}]"; else scearts="${scearts%]},${CBOM_ENTRY}]"; fi
+            else
+              rm -f ./cbom.cdx.bom.json || true
+              echo "::error title=CBOM not attached::SIGN_FAILED: signing the CBOM failed; the release is recorded without a CRYPTOGRAPHY entry."
+            fi
+          elif [[ ${cbom_run_status} -ne 1 ]]; then
+            # cbom-run.sh ends with 0 or 1 only. Anything else: it did not start or was killed, so it
+            # printed no annotation and may have left its stop-commands region open.
+            rm -f ./cbom.cdx.bom.json || true
+            if [[ -n "${cbom_stop_token}" ]]; then echo "::${cbom_stop_token}::"; fi
+            echo "::error title=CBOM not attached::INTERNAL: the crypto step ended with status ${cbom_run_status}. The release is recorded without a CRYPTOGRAPHY entry."
+          fi
+        fi
+
         # Extract HEAD commit signature (SSH/GPG) into a SIGNATURE +
         # SIGNED_PAYLOAD pair so ReARM can verify the cryptographic
         # attribution downstream. Independent of SBOM generation — runs
@@ -571,3 +615,6 @@ runs:
         INPUTS_ENABLE_CODEQL: ${{ inputs.enable_codeql }}
         INPUTS_CODEQL_LANGUAGE: ${{inputs.codeql_language}}
         INPUTS_EXTRACT_COMMIT_SIGNATURE: ${{ inputs.extract_commit_signature }}
+        INPUTS_CBOM: ${{ inputs.cbom }}
+        INPUTS_CBOM_TYPE: ${{ inputs.cbom_type }}
+        CBOM_ACTION_DIR: ${{ github.action_path }}
