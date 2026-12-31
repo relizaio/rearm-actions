@@ -1,0 +1,27 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:00000000-0000-4000-8000-000000000002",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-01T00:00:00Z",
+    "tools": {
+      "components": [
+        { "group": "@cdxgen", "name": "cdxgen", "version": "13.12.0", "type": "application" }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "adder",
+      "version": "1.0.0",
+      "bom-ref": "pkg:npm/adder@1.0.0"
+    }
+  },
+  "components": [
+    { "type": "library", "name": "lib-one", "version": "1.0.0", "bom-ref": "pkg:npm/lib-one@1.0.0" }
+  ],
+  "dependencies": [
+    { "ref": "pkg:npm/adder@1.0.0", "dependsOn": [ "pkg:npm/lib-one@1.0.0" ] },
+    { "ref": "pkg:npm/lib-one@1.0.0" }
+  ]
+}

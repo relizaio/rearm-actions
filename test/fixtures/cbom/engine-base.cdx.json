@@ -1,0 +1,35 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:00000000-0000-4000-8000-000000000003",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-01T00:00:00Z",
+    "tools": {
+      "components": [
+        { "group": "@cdxgen", "name": "cdxgen", "version": "13.12.0", "type": "application" }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "cbom-engine-check",
+      "version": "1.0.0",
+      "bom-ref": "pkg:generic/cbom-engine-check@1.0.0",
+      "properties": [ { "name": "cdx:golem:toolVersion", "value": "4.7.2" } ]
+    },
+    "properties": [ { "name": "cdx:bom:componentSrcFiles", "value": "LOCATION" } ]
+  },
+  "components": [
+    { "type": "library", "name": "lib-one", "version": "1.0.0", "bom-ref": "pkg:generic/lib-one@1.0.0" },
+    {
+      "type": "cryptographic-asset",
+      "name": "SHA-256",
+      "bom-ref": "crypto/algorithm/sha-256@2.16.840.1.101.3.4.2.1",
+      "cryptoProperties": { "assetType": "algorithm", "oid": "2.16.840.1.101.3.4.2.1" },
+      "evidence": { "occurrences": [ { "location": "LOCATION", "line": 9 } ] }
+    }
+  ],
+  "dependencies": [
+    { "ref": "pkg:generic/cbom-engine-check@1.0.0", "dependsOn": [ "pkg:generic/lib-one@1.0.0" ], "provides": [ "crypto/algorithm/sha-256@2.16.840.1.101.3.4.2.1" ] }
+  ]
+}

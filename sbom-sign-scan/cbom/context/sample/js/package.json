@@ -1,0 +1,8 @@
+{
+  "name": "cbom-engine-check",
+  "version": "1.0.0",
+  "description": "Engine check of the sbom-sign-scan crypto run: one SHA-256 call, no dependency.",
+  "private": true,
+  "type": "module",
+  "license": "MIT"
+}
